@@ -134,6 +134,11 @@ is not a packaged-browser certification.
 
 `.github/workflows/build.yml` runs on main pushes, pull requests and manual
 dispatch. It installs from bun.lock with frozen resolution, checks active types,
-runs connector unit tests and builds dist. The upload contains only dist as the
-`hightex-chrome-extension` artifact. It requires no publishing secrets or CRX key.
+runs connector unit tests and runs `bun run build:unpacked`. The
+`hightex-chrome-extension` artifact contains the unpacked extension files from
+dist/. CI requires no signing key or installed Chrome.
+
+Local `bun run build` still produces dist/ and dist.crx. `pack-extension.ts` owns
+local CRX packaging through installed Chrome in a temporary browser profile, using
+the reusable key under ignored .keys/. `bun run pack:crx` packages an existing dist/.
 Native Desktop fixtures stay in the Desktop workspace and run separately.

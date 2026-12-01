@@ -19,6 +19,7 @@
     "src/components/ui/input-group.tsx",
     "src/components/ui/button.tsx",
     "src/lib/utils.ts",
-    "build-connector.ts"
+    "build-connector.ts",
+    "pack-extension.ts"
   ]
 }

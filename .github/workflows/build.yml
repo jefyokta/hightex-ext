@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -31,7 +31,7 @@ jobs:
       - name: Test connector
         run: bun run test:connector
       - name: Build extension
-        run: bun run build
+        run: bun run build:unpacked
       - name: Upload unpacked extension
         uses: actions/upload-artifact@v7
         with:

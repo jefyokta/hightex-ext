@@ -1,9 +1,10 @@
 import plugin from "bun-plugin-tailwind";
 import path from "node:path";
-import { copyFile, mkdir } from "node:fs/promises";
+import { copyFile, mkdir, rm } from "node:fs/promises";
 
 const root = import.meta.dir;
 const output = path.join(root, "dist");
+await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 const popup = await Bun.build({ entrypoints: [path.join(root, "src/connector/index.html")], outdir: output,
   target: "browser", plugins: [plugin], minify: false, define: { "process.env.NODE_ENV": '"production"' } });

@@ -59,10 +59,26 @@ bun install --frozen-lockfile
 bun run build
 ```
 
+Build menghasilkan folder `dist` dan file `dist.crx`. Packaging menggunakan
+Chrome/Chromium yang terpasang; `CHROME_PATH` bisa menentukan executable-nya.
+Signing key dibuat sekali di `.keys/hightex.pem` dan dipakai kembali. Simpan
+backup key tersebut. Untuk build folder saja, gunakan `bun run build:unpacked`.
+
 Di `chrome://extensions`, aktifkan **Developer mode**, pilih **Load unpacked**
 dan pilih **dist**. Klik **Reload** setelah memperbarui build. Gunakan Desktop
 yang sudah memuat connector lokal versi ini. Extension membutuhkan akses ke
 `127.0.0.1` untuk berkomunikasi dengan Desktop.
+
+CRX dapat dibuat secara lokal, tetapi instalasi di luar Web Store pada Chrome
+Windows/macOS dibatasi. Untuk pengembangan gunakan **Load unpacked**. Lihat
+[aturan distribusi Chrome](https://developer.chrome.com/docs/extensions/how-to/distribute/install-extensions).
+
+## CI build
+
+Artifact `hightex-chrome-extension` berisi extension unpacked. Ekstrak ZIP, lalu
+pilih folder yang berisi `manifest.json` melalui **Load unpacked** di Chrome.
+CI menjalankan `bun run build:unpacked` tanpa packaging CRX atau signing secret.
+Build CRX tetap tersedia secara lokal melalui `bun run build` atau `bun run pack:crx`.
 
 ## Pengembangan
 

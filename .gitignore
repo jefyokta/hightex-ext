@@ -34,3 +34,8 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 .DS_Store
 
 archive
+
+# generated extension package and private signing keys
+dist.crx
+.keys/
+*.pem

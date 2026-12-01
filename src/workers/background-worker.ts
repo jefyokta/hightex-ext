@@ -1,22 +1,31 @@
 import { TaskManager, type TaskName, type TaskResultMap, type TaskStatus } from "@/task/manager";
 import { ContextMenuWorker } from "./context-menu-worker";
 
-type MessageAction = "task" | "openPopUp"
-export type TaskMessage<T extends TaskName> = {
-  taskName: T;
-  data: TaskResultMap[T];
-  fresh:boolean,
-  action:MessageAction
-};
+type MessageAction = "task" | "openPopUp";
+
+export type TaskMessage<
+  T extends TaskName,
+  TAction extends MessageAction = MessageAction
+> =
+  TAction extends "task"
+    ? {
+        action: "task";
+        taskName: T;
+        data: TaskResultMap[T];
+        fresh: boolean;
+      }
+    : {
+        action: "openPopUp";
+      };
+
 
 export type OpenPopupMessage = {
     action: MessageAction
 };
 
-export type BackgroundMessage = TaskMessage<TaskName> | OpenPopupMessage;
+export type BackgroundMessage = TaskMessage<TaskName>;
 
 export class BackgroundWorker {
-
     static async onMessage(
         message:BackgroundMessage,
         _sender:any,
@@ -28,7 +37,7 @@ export class BackgroundWorker {
             res({ok:true})
             return true
        }else if(message.action == 'task'){
-           await this.task(message as TaskMessage<any>)
+           await this.task(message as TaskMessage<any,"task">)
             res({ok:true})
             return true
        }
@@ -36,9 +45,9 @@ export class BackgroundWorker {
        return false
 
     }
-    static async onContextMenuClicked(info: chrome.contextMenus.OnClickData, tab?: chrome.tabs.Tab){
+    static async onContextMenuClicked(info: chrome.contextMenus.OnClickData, _tab?: chrome.tabs.Tab){
 
-      await (new ContextMenuWorker(info,tab)).resolve()
+      await (new ContextMenuWorker(info)).resolve()
 
     }
     static onInstalled(){
@@ -48,14 +57,14 @@ export class BackgroundWorker {
     static async openPopUp(){
         await chrome.action.openPopup()        
     }
-
-    static async task<T extends TaskName>(m:TaskMessage<T>){
+    static async task<T extends TaskName>(m:TaskMessage<T,"task">){
+        await this.openPopUp()
         await TaskManager.removeEveryExpireTasks()
         const data = m.fresh ?{
         result:m.data,
         createdAt: Date.now(),
         status:"pending" as TaskStatus
         } :{result:m.data}
-        TaskManager.set(m.taskName,data)
+      await  TaskManager.set(m.taskName,data)
     }
 }

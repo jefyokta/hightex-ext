@@ -1,4 +1,4 @@
-import type { BackgroundMessage } from "@/worker/background-worker"
+import type { BackgroundMessage } from "@/workers/background-worker"
 
 export const injectScript = (id:string)=>{
         const body = {

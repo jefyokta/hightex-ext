@@ -1,6 +1,6 @@
 import { TaskManager, type Task, type TaskName, type TaskResultMap, type TaskStatus } from "@/task/manager";
 import { ContextMenuHandler } from "./context-menu-handler";
-import { BackgroundWorker, type BackgroundMessage } from "@/worker/background-worker";
+import { BackgroundWorker, type BackgroundMessage } from "@/workers/background-worker";
 
 
 chrome.runtime.onInstalled.addListener(() => {

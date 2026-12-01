@@ -4,7 +4,8 @@ export type TaskResultMap = {
   "scholar.fetch": { url:string };
   "bib.fetch": { bibtex: string;  };
   "bib.scrap": string;
-  "ieee.bib":{ documentId:string,targetTab:number }
+  "ieee.fetch":{ documentId:string,targetTab:number };
+  "sciencedirect.scrap":{bibtex:string}
 };
 
 type BibTeX = {bibtex:string}
@@ -198,3 +199,4 @@ static async removeEveryExpireTasks() {
     });
   }
 }
+

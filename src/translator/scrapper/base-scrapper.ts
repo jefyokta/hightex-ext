@@ -1,39 +1,37 @@
 import CitationData from "./citation-data";
-import type { Task } from "@/task/manager";
+import { PageMetadata } from "./page-metadata";
 
+export type ScrapperDocument = Document | HTMLDocument;
 
-export type ScrapperDocument = Document | HTMLDocument
-
+/** Translators produce citations. Chrome messaging and task storage belong to the caller. */
 export interface Scrapper {
-  toBib: () => string;
+  collect(): CitationData | Promise<CitationData>;
+  toBib(): string;
 }
 
-type CollectReturnType = Task<"bib.fetch","pending"> | Task<"bib.scrap","done"> | undefined;
 export default abstract class BaseScraper implements Scrapper {
-  protected citation: CitationData;
+  protected citation = new CitationData();
+  protected readonly metadata: PageMetadata;
 
-
-  constructor(protected document: ScrapperDocument,protected url:URL,protected target?:number) {
-    this.citation = new CitationData();
-  }
-  abstract  collect():CollectReturnType| Promise<CollectReturnType>;
-
-  abstract toBib():string;
- 
-  public isCollectPromise(){
-    return false;
+  constructor(protected readonly document: ScrapperDocument, protected readonly url: URL) {
+    this.metadata = new PageMetadata(document, url);
   }
 
-  protected queryMeta(name: string): string | null {
-    return this.document.querySelector(`meta[name="${name}"]`)?.getAttribute("content") || null;
+  abstract collect(): CitationData | Promise<CitationData>;
+
+  toBib(): string {
+    return this.citation.toBib();
   }
 
-  protected query(name:string){
-
-    return this.document.querySelector(name)
-  }
-
-  public getCitation(): CitationData {
+  getCitation(): CitationData {
     return this.citation;
+  }
+
+  protected queryMeta(...names: string[]): string {
+    return this.metadata.first(...names);
+  }
+
+  protected query(selector: string): Element | null {
+    return this.document.querySelector(selector);
   }
 }

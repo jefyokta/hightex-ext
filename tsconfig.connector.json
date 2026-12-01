@@ -1,0 +1,24 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": [
+      "chrome",
+      "bun"
+    ],
+    "noUncheckedIndexedAccess": false,
+    "lib": [
+      "ESNext",
+      "DOM",
+      "DOM.Iterable"
+    ]
+  },
+  "include": [
+    "src/connector",
+    "src/translator/content.ts",
+    "shared",
+    "src/components/ui/input-group.tsx",
+    "src/components/ui/button.tsx",
+    "src/lib/utils.ts",
+    "build-connector.ts"
+  ]
+}

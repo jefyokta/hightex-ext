@@ -1,5 +1,4 @@
 import { ReferencesList } from "@/components/ui/reference-item"
-import { AppLayout } from "@/layouts/app-layout"
 import { useState } from "react"
 
 

@@ -8,14 +8,13 @@ type WorkerTaskResult<T extends TaskName,TD extends boolean =boolean> = {
     : {data?:TaskResultMap[T]}) ;
 
 export class PopUpWorker {
-  private static workIn: TaskName[] = ["scholar.fetch", "ieee.bib"];
+  private static workIn: TaskName[] = ["scholar.fetch", "ieee.fetch","bib.scrap"];
   private static doneTask: TaskName[] = [];
   static async scholarFetch(
     task: Task<"scholar.fetch", "pending">
   ): Promise<WorkerTaskResult<"scholar.fetch">> {
     const { url } = task.result || {};
     if (!url) return { done: false };
-
     try {
       const res = await fetch(url);
       const text = await res.text();
@@ -28,7 +27,7 @@ export class PopUpWorker {
     }
   }
 
-  static async ieeeBib(task: Task<"ieee.bib", "pending">): Promise<WorkerTaskResult<"ieee.bib">> {
+  static async ieeeBib(task: Task<"ieee.fetch", "pending">): Promise<WorkerTaskResult<"ieee.fetch">> {
     const { documentId, targetTab } = task.result as { documentId: string; targetTab: number };
     if (!documentId || !targetTab) return { done: false };
 
@@ -57,9 +56,9 @@ export class PopUpWorker {
         )) as WorkerTaskResult<T>;
         break;
 
-      case "ieee.bib":
+      case "ieee.fetch":
         result = (await this.ieeeBib(
-          task as Task<"ieee.bib", "pending">
+          task as Task<"ieee.fetch", "pending">
         )) as WorkerTaskResult<T>;
         break;
 

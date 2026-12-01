@@ -1,12 +1,15 @@
 {
-  "name": "bun-react-template",
-  "version": "0.1.0",
+  "name": "hightex-ext",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "bun --hot src/index.tsx",
     "start": "NODE_ENV=production bun src/index.tsx",
-    "build": "bun run build.ts && bun build-ext-file.ts"
+    "build": "bun build-connector.ts",
+    "build:legacy": "bun run build.ts && bun build-ext-file.ts",
+    "test:connector": "bun test ./tests/connector.test.ts ./tests/advanced.test.ts ./tests/desktop-connector.test.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.connector.json --noUnusedLocals --noUnusedParameters"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.10",
@@ -16,8 +19,8 @@
     "@radix-ui/react-separator": "^1.1.7",
     "@radix-ui/react-slot": "^1.2.3",
     "@tabler/icons-react": "^3.35.0",
-    "@types/chrome": "^0.1.22",
-    "bibtex.js": "^0.0.6",
+    "@types/chrome": "^0.3.9",
+    "bibtex.js": "0.3.0",
     "bun-plugin-tailwind": "^0.0.15",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -31,11 +34,18 @@
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.3.1",
     "tailwindcss": "^4.1.11",
-    "tailwindcss-animate": "^1.0.7"
+    "tailwindcss-animate": "^1.0.7",
+    "citation-js": "0.7.22",
+    "@fontsource-variable/geist": "5.3.0"
   },
   "devDependencies": {
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "@citation-js/core": "0.7.21",
+    "@citation-js/plugin-bibtex": "0.7.21"
   }
 }

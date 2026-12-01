@@ -23,7 +23,7 @@ import { Loading } from "@/components/ui/spinner"
 import { useLoading } from "@/hooks/use-loading"
 import { toast } from "sonner"
 import { TaskManager, type Task, type TaskStatus } from "@/task/manager"
-import { PopUpWorker } from "@/worker/popup-worker"
+import { PopUpWorker } from "@/workers/popup-worker"
 
 
 type ReferenceStoreResponse = {
@@ -42,13 +42,13 @@ export const BibTexInput = () => {
     const [myLoading, setMyLoading] = useState(false)
     useEffect(() => {
 
-        const listener = TaskManager.watchMulti(["scholar.fetch", "bib.fetch", 'ieee.bib'], async (tasks) => {
+        const listener = TaskManager.watchMulti(["scholar.fetch", "bib.fetch",], async (tasks) => {
             try {
                 setLoading(true)
                 if (tasks.length > 0) {
                     const task = tasks.reduce((latest, t) =>
                         !latest || t.createdAt > latest.createdAt ? t : latest,
-                        undefined as Task<"scholar.fetch" | "bib.fetch" | 'ieee.bib'> | undefined
+                        undefined as Task<"scholar.fetch" | "bib.fetch"> | undefined
                     );
                     if (!task) {
                         return;
@@ -57,7 +57,7 @@ export const BibTexInput = () => {
                     if (task.status == 'done') {
                         PopUpWorker.onTaskDone(task as Task<"scholar.fetch", 'done'>, (t) => {
                             setBib(t.result.bibtex)
-                            TaskManager.done(t.taskName,true)
+                            TaskManager.done(t.taskName, true)
                         })
                     }
                     if (task.status == 'pending') {
@@ -68,7 +68,7 @@ export const BibTexInput = () => {
 
             } catch (error) {
                 console.log(error)
-                let message: string = 'Unexpected error, please try again later';
+                let message: string = 'Unexpected error! report to github jefyokta/hightext-ext';
                 if (typeof error == 'string') {
                     message = error
                 }

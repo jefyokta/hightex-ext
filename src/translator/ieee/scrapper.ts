@@ -1,115 +1,49 @@
-import { TaskManager, type Task } from "@/task/manager";
-import BaseScraper from "../scrapper/base-scrapper";
-type IEEEReqeustBody = {
-    recordIds:string[],
-    "download-format":"download-bibtex",
-    lite:boolean
+import GeneralScraper from "../scrapper/general";
+import CitationData from "../scrapper/citation-data";
+import { cleanText } from "../scrapper/page-metadata";
+import { draftToCsl, readReferences, type ReferenceDraft } from "../citation-model";
+import { responseText } from "../response-text";
 
-}
-
-export class IEEEScrapper extends BaseScraper{
-    private static patterns: RegExp[] = [  
-        /abstract\/document\/(\d+)(?:\/(authors|references|citations|keywords|metrics))?/
-    ];
-    private bib?:string
-    collect(){     
-
-        if (this.shouldFetch(this.url)) {
-            const task = TaskManager.make({
-                taskName:"bib.fetch",
-                status:"pending",
-                result:{
-                    documentId:IEEEScrapper.getDocumentId(this.url)||"",
-                    targetTab:this.target || 0
-                },
-                createdAt:Date.now()
-            })
-            return task as Task<"bib.fetch","pending">
-            
-        }
-        this.extractTitle()
-        return undefined;        
+export class IEEEScrapper extends GeneralScraper {
+  override async collect(): Promise<CitationData> {
+    const fallback = await super.collect();
+    const exported = await this.fetch();
+    if (exported) {
+      const populated = Object.fromEntries(Object.entries(exported).filter(([, value]) => value !== "" && (!Array.isArray(value) || value.length))) as Partial<ReferenceDraft>;
+      this.citation = new CitationData({ ...fallback.reference, ...populated, url: fallback.reference.url });
     }
+    return this.citation;
+  }
 
-    static getDocumentId(url:URL){
-      return  url.pathname.match(this.patterns[0]!)![1]
+  protected override extractTitle(): void {
+    super.extractTitle();
+    const title = cleanText(this.query(".document-title > span")?.textContent);
+    if (title) this.citation.reference.title = title;
+  }
+
+  static getDocumentId(url: URL): string | undefined {
+    return url.pathname.match(/\/(?:abstract\/)?document\/(\d+)(?:\/|$)/)?.[1];
+  }
+
+  /** Keep IEEE's native BibTeX export, with rendered-page metadata available on failure. */
+  async fetch(): Promise<ReferenceDraft | null> {
+    const documentId = IEEEScrapper.getDocumentId(this.url);
+    if (!documentId) return null;
+    try {
+      const response = await fetch(new URL("/rest/search/citation/format", this.url.origin), {
+        method: "POST", credentials: "include", redirect: "error", signal: AbortSignal.timeout(15000),
+        headers: { "Content-Type": "application/json", Accept: "application/json, text/plain, */*", "X-Security-Request": "required" },
+        body: JSON.stringify({ recordIds: [documentId], "download-format": "download-bibtex", lite: true }),
+      });
+      const result: unknown = JSON.parse(await responseText(response));
+      if (!result || typeof result !== "object" || !("data" in result) || typeof result.data !== "string") return null;
+      const references = readReferences(result.data);
+      if (references.length !== 1) return null;
+      draftToCsl(references[0]);
+      return references[0];
+    } catch {
+      // Failed/blocked export still leaves a usable reference from the live document.
+      return null;
     }
-
-
-    async fetch(){
-        if (!this.url) {
-            return false;
-        }
-        const result = IEEEScrapper.patterns[0] && this.url?.pathname.match(IEEEScrapper.patterns[0])
-        console.log(result)
-        if (!result ) return false
-        if (!result[1]) return false
-
-        const body:IEEEReqeustBody = {
-            recordIds:[result[1]],
-            "download-format":"download-bibtex",
-            lite:true
-        }
-        console.log(body)
-        try {
-
-        const res = await fetch("https://ieeexplore.ieee.org/rest/search/citation/format", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json, text/plain, */*",
-            "X-Security-Request": "required",
-            "Sec-Fetch-Site": "same-origin",
-            "Sec-Fetch-Mode": "cors"
-        },
-        body: JSON.stringify(body),
-        credentials: "include",
-        });
-                
-        console.log(res)
-            const json = await res.json();
-            return json.data as string
-
-        } catch (error) {
-            console.log(error)
-            return false
-            
-        }
-       
-        
-    
-    }
-
-     shouldFetch(url:URL){
-        const match = url.pathname.match(IEEEScrapper.patterns[0] as RegExp)
-        return !match || !match[1]
-        
-
-    }
-    extractTitle(){
-       const title =this.query(".document-title > span")?.textContent
-       if (title) {
-        this.citation.title = title       
-       }
-    }
-    extractType(){
-        // this.citation.
-    }
-
-    public override isCollectPromise(): boolean {
-        return true;
-    }
-
-    citeButton(){
-       return this.query('#xplMainContentLandmark > div > xpl-document-details > div > div.document-main.global-content-width-w-rr > section.document-main-header.row.g-0 > div > xpl-document-header > section > div.document-header-inner-container.row.g-0 > div > div > div.row.g-0.document-title-fix > div > div.left-container.w-100 > div > div:nth-child(2) > xpl-cite-this-modal > div > button')
-
-    }
-
-
-    override toBib(): string {
-        return this.bib ? this.bib : this.citation.toBib()
-    }
-
-
-    
+  }
 }

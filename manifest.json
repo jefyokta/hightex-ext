@@ -1,33 +1,69 @@
 {
-  "name": "Hightex Reference Extensions",
-  "description": "A integreted chrome reference extensions for hightex application",
-  "version": "1.0",
+  "name": "HighTex Reference Connector",
+  "description": "Simpan referensi dari browser dan Google Scholar langsung ke HighTex Desktop.",
+  "version": "2.1.0",
   "manifest_version": 3,
+  "minimum_chrome_version": "127",
   "permissions": [
     "contextMenus",
     "scripting",
     "activeTab",
     "clipboardWrite",
     "storage",
-    "cookies"
+    "alarms"
   ],
-    "host_permissions": [
+  "host_permissions": [
+    "http://127.0.0.1/*",
     "https://scholar.googleusercontent.com/*",
-    "https://ieeexplore.ieee.org/*"
-
+    "https://api.crossref.org/*",
+    "https://scholar.google.com/*",
+    "https://scholar.google.co.id/*",
+    "https://scholar.google.co.uk/*",
+    "https://scholar.google.co.in/*",
+    "https://scholar.google.com.au/*"
   ],
-    "action": {
-    "default_popup": "dist/index.html"
+  "action": {
+    "default_popup": "index.html",
+    "default_icon": {
+      "32": "icons/icon32.png"
+    }
   },
-   "background": {
-    "service_worker": "dist/background.js"
+  "background": {
+    "service_worker": "background.js"
   },
-  "content_scripts":[
+  "content_scripts": [
     {
-      "matches": ["https://scholar.google.com/*"],
-      "js": ["dist/scholar.js"],
-        "run_at":"document_idle"
+      "matches": [
+        "https://scholar.google.com/*",
+        "https://scholar.google.co.id/*",
+        "https://scholar.google.co.uk/*",
+        "https://scholar.google.co.in/*",
+        "https://scholar.google.com.au/*"
+      ],
+      "js": [
+        "scholar.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'"
+  },
+  "icons": {
+    "32": "icons/icon32.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "icons/icon32.png"
+      ],
+      "matches": [
+        "https://scholar.google.com/*",
+        "https://scholar.google.co.id/*",
+        "https://scholar.google.co.uk/*",
+        "https://scholar.google.co.in/*",
+        "https://scholar.google.com.au/*"
+      ]
     }
   ]
-
 }

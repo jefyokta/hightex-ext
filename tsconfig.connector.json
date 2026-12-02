@@ -20,6 +20,7 @@
     "src/components/ui/button.tsx",
     "src/lib/utils.ts",
     "build-connector.ts",
-    "pack-extension.ts"
+    "pack-extension.ts",
+    "pack-zip.ts"
   ]
 }

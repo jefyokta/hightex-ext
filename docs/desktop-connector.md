@@ -54,6 +54,17 @@ sudah terkonfirmasi menyimpan identitas workspace tujuan dan kunci referensinya.
 
 ## Pasang atau perbarui
 
+Untuk memasang dari tag/rilis GitHub, unduh aset
+**hightex-chrome-extension-v<versi>.zip** dari
+[Releases](https://github.com/jefyokta/hightex-ext/releases), lalu ekstrak.
+Di `chrome://extensions`, aktifkan **Developer mode**, pilih **Load unpacked**,
+dan pilih folder hasil ekstrak yang berisi `manifest.json`.
+
+Arsip otomatis **Source code (zip)** / **Source code (tar.gz)** berisi source
+yang belum dibuild. Memuat folder seperti `hightex-ext-2.1.1` langsung di Chrome
+akan menyebabkan error `Could not load javascript 'scholar.js'`.
+Untuk memasang dari source, jalankan:
+
 ```sh
 bun install --frozen-lockfile
 bun run build
@@ -63,6 +74,8 @@ Build menghasilkan folder `dist` dan file `dist.crx`. Packaging menggunakan
 Chrome/Chromium yang terpasang; `CHROME_PATH` bisa menentukan executable-nya.
 Signing key dibuat sekali di `.keys/hightex.pem` dan dipakai kembali. Simpan
 backup key tersebut. Untuk build folder saja, gunakan `bun run build:unpacked`.
+Setelah build, `bun run pack:zip` menghasilkan ZIP siap distribusi tanpa Chrome
+atau signing key.
 
 Di `chrome://extensions`, aktifkan **Developer mode**, pilih **Load unpacked**
 dan pilih **dist**. Klik **Reload** setelah memperbarui build. Gunakan Desktop
@@ -74,6 +87,9 @@ Windows/macOS dibatasi. Untuk pengembangan gunakan **Load unpacked**. Lihat
 [aturan distribusi Chrome](https://developer.chrome.com/docs/extensions/how-to/distribute/install-extensions).
 
 ## CI build
+
+Push tag `v*` menjalankan pemeriksaan dan build, menyamakan versi manifest paket
+dengan tag, lalu menerbitkan ZIP hasil build sebagai aset GitHub Release.
 
 Artifact `hightex-chrome-extension` berisi extension unpacked. Ekstrak ZIP, lalu
 pilih folder yang berisi `manifest.json` melalui **Load unpacked** di Chrome.

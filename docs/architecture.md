@@ -132,11 +132,17 @@ is not a packaged-browser certification.
 
 ## Build CI
 
-`.github/workflows/build.yml` runs on main pushes, pull requests and manual
+`.github/workflows/build.yml` runs on main pushes, `v*` tags, pull requests and manual
 dispatch. It installs from bun.lock with frozen resolution, checks active types,
 runs connector unit tests and runs `bun run build:unpacked`. The
 `hightex-chrome-extension` artifact contains the unpacked extension files from
 dist/. CI requires no signing key or installed Chrome.
+
+Tagged builds set `RELEASE_VERSION` from the tag for the generated manifest.
+`pack-zip.ts` validates content scripts, background, popup assets, icons and the
+injected translator before packaging files from dist/ at the ZIP root. A separate
+release job with contents-write permission attaches the ZIP to the tag's GitHub
+Release. Automatic GitHub source archives still require a local build.
 
 Local `bun run build` still produces dist/ and dist.crx. `pack-extension.ts` owns
 local CRX packaging through installed Chrome in a temporary browser profile, using

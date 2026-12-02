@@ -8,10 +8,11 @@
     "start": "NODE_ENV=production bun src/index.tsx",
     "build": "bun build-connector.ts && bun pack-extension.ts",
     "build:legacy": "bun run build.ts && bun build-ext-file.ts",
-    "test:connector": "bun test ./tests/connector.test.ts ./tests/advanced.test.ts ./tests/desktop-connector.test.ts",
+    "test:connector": "bun test ./tests/connector.test.ts ./tests/advanced.test.ts ./tests/desktop-connector.test.ts ./tests/packaging.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.connector.json --noUnusedLocals --noUnusedParameters",
     "build:unpacked": "bun build-connector.ts",
-    "pack:crx": "bun pack-extension.ts"
+    "pack:crx": "bun pack-extension.ts",
+    "pack:zip": "bun pack-zip.ts"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.10",
